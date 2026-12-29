@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Marcador de puntos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14161c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marcador">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:#14161c;color:#fff;font:600 18px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit;border:0;touch-action:manipulation}
+button{cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.c0{--c:#cf2036;--t:#fff}.c1{--c:#1549c4;--t:#fff}.c2{--c:#ffc31f;--t:#1b1500}.c3{--c:#007a80;--t:#fff}
+.c4{--c:#ff8a3d;--t:#1f0d00}.c5{--c:#6a2fb0;--t:#fff}.c6{--c:#ffa3c8;--t:#2a0716}.c7{--c:#f3f1ec;--t:#14161c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+main{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;--cols:var(--pc,1);--rows:var(--pr,3)}
+@media(min-aspect-ratio:1/1){main{--cols:var(--lc,3);--rows:var(--lr,1)}}
+section{container-type:size;flex:1 1 calc(100%/var(--cols) - 1px);height:calc(100%/var(--rows));background:var(--c);color:var(--t);position:relative;overflow:hidden}
+section[hidden]{display:none}
+.n{position:absolute;top:4px;left:12px;width:min(62cqw,260px);height:44px;padding:0 6px;background:none;font-size:22px;border-radius:6px;-webkit-user-select:text;user-select:text}
+.s{position:absolute;left:18px;right:100px;top:34px;bottom:0;display:flex;align-items:center;font-weight:700;line-height:.8;font-variant-numeric:tabular-nums;font-size:min(94cqh - 34px,(100cqw - 124px)*2/var(--d,2))}
+.u{position:absolute;top:16px;right:18px;font-size:18px}.u i{font-style:normal}
+.a{position:absolute;right:16px;bottom:16px;width:76px;height:76px;padding:0;border-radius:50%;background:var(--t);color:var(--c);display:grid;place-items:center}
+.a svg{width:50%;stroke:currentColor;stroke-width:4;stroke-linecap:round}
+.a:active{transform:scale(.94)}
+@container (max-width:280px) or (max-height:140px){
+.u i{display:none}.n{left:6px;font-size:18px;height:40px}.u{top:14px;right:12px;font-size:16px}
+.a{width:52px;height:52px;right:10px;bottom:10px}
+.s{left:12px;right:66px;font-size:min(94cqh - 34px,(100cqw - 82px)*2/var(--d,2))}
+}
+@container (max-aspect-ratio:1/1) and (min-height:260px){
+.s{left:8px;right:8px;top:44px;bottom:96px;justify-content:center;font-size:min(100cqh - 140px,(100cqw - 24px)*2/var(--d,2))}
+.a{left:0;right:0;margin:auto;bottom:16px;width:76px;height:76px}
+}
+</style>
+<main id="board"></main>
+
+<style>
+footer{display:flex;flex-direction:column;gap:6px;padding:8px 10px}
+footer div{display:flex;gap:6px;flex:1 1 auto}
+footer button{flex:1 1 auto;height:44px;padding:0 6px;background:#2c303b;border-radius:8px;white-space:nowrap}
+footer button:disabled{opacity:.4;cursor:default}
+#end{flex-grow:3;background:#fff;color:#14161c;font-size:20px}
+#reset.sure{background:#fff;color:#14161c}
+@media(min-aspect-ratio:1/1){footer{flex-direction:row-reverse}}
+</style>
+<footer><div><button id="undo">Deshacer</button><button id="table">Tabla</button><button id="end">Terminar ronda 1</button></div><div><button id="players">3 jugadores</button><button id="limit">Límite 100</button><button id="reset">Reiniciar</button></div></footer>
+
+<style>
+dialog{border:0;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));margin:auto auto 0;width:100%;max-width:440px;max-height:100%;background:var(--c);color:var(--t);border-radius:18px 18px 0 0}
+dialog::backdrop{background:#000a}
+dialog header{display:flex;justify-content:space-between;align-items:center;font-size:22px}
+.x{width:44px;height:44px;background:none;border-radius:8px}
+.x svg{width:22px;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+#val{display:block;text-align:center;font-weight:700;font-size:min(88px,18vh);line-height:1;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.keys button{height:min(62px,12vh);font-size:32px;border-radius:10px;background:color-mix(in srgb,var(--t) 16%,transparent)}
+.keys button:active{background:color-mix(in srgb,var(--t) 32%,transparent)}
+.keys #ok,.keys [aria-pressed=true]{background:var(--t);color:var(--c)}
+.keys #ok{font-size:24px}
+.keys #ok:disabled{opacity:.45}
+.keys #del{font-size:22px}
+#nums{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
+</style>
+<dialog id="pad" aria-labelledby="who"><header><span id="who"></span><button class="x" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></button></header>
+<output id="val">0</output>
+<div id="keys" class="keys"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button id="del">Borrar</button><button>0</button><button id="ok">Sumar</button></div></dialog>
+
+<dialog id="many" class="c7" aria-labelledby="ask"><header><span id="ask">¿Cuántos jugadores?</span><button class="x" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></button></header>
+<div id="nums" class="keys"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button></div></dialog>
+
+<style>
+#res{max-width:920px}
+#res h1{margin:0;font-size:clamp(32px,9vw,48px);line-height:1.05;overflow-wrap:anywhere}
+#res header{align-items:flex-start}
+#res p{margin:4px 0 0;font-size:20px}
+.scroll{overflow-x:auto;margin-top:14px;border-radius:10px;background:#fff;color:#14161c}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+thead th{padding:6px 8px;background:#14161c;color:#fff;font-size:17px;text-align:center}
+tbody th,td{border-top:1px solid #14161c40}
+td{border-left:1px solid #14161c40;padding:0;min-width:58px;height:58px;vertical-align:top}
+td b{display:block;width:max-content;min-width:30px;margin-left:auto;padding:2px 5px;border:solid #14161c40;border-width:0 0 1px 1px;font-size:16px;text-align:center}
+td span{display:block;text-align:center;font-size:23px;line-height:30px;padding:0 4px}
+.scroll .who{position:sticky;left:0;z-index:1;width:104px;max-width:104px;padding:6px 10px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody .who{background:var(--c);color:var(--t);font-size:20px}
+.scroll .t{position:sticky;right:0;z-index:1;min-width:66px;padding:0 8px;text-align:center;vertical-align:middle}
+td.t{background:#fff;font-size:30px;font-weight:700}
+td.t.win{background:var(--c);color:var(--t)}
+#acts{display:flex;gap:8px;margin-top:14px}
+#acts[hidden]{display:none}
+#acts button{flex:1;height:52px;border-radius:10px;font-size:20px;background:color-mix(in srgb,var(--t) 16%,transparent)}
+#acts #fresh{background:var(--t);color:var(--c)}
+</style>
+<dialog id="res" aria-labelledby="ttl"><header><div><h1 id="ttl"></h1><p id="sub"></p></div><button class="x" aria-label="Volver al marcador"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></button></header>
+<div class="scroll" id="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<div id="acts"><button id="again">Jugar otra ronda</button><button id="fresh">Nueva partida</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),P=[0,1,2,3,4,5,6,7],KEY='marcador3',hot=window.claude?.hot;
+const def=p=>'Jugador '+(p+1);
+let S={n:3,limit:100,r:0,over:false,names:P.map(def),log:[]},cur=0,typed='',timer;
+$('board').innerHTML=P.map(p=>`<section class="c${p}" id="p${p}"><input class="n" id="n${p}" maxlength="16" aria-label="Nombre del jugador ${p+1}" autocomplete="off"><span class="u" id="u${p}"></span><div class="s" id="s${p}" aria-live="polite">0</div><button class="a" id="a${p}" aria-label="Sumar puntos al jugador ${p+1}"><svg viewBox="0 0 32 32"><path d="M16 4v24M4 16h24"/></svg></button></section>`).join('');
+const valid=d=>d&&Array.isArray(d.names)&&Array.isArray(d.log);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const calm=()=>{clearTimeout(timer);$('reset').className='';$('reset').textContent='Reiniciar'};
+const last=()=>S.log.findLastIndex(e=>e[0]<S.n&&e[2]===S.r);
+const pts=(p,ok=()=>true)=>S.log.reduce((a,e)=>e[0]===p&&ok(e[2])?a+e[1]:a,0);
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const wipe=()=>{S.log=[];S.r=0;S.over=false;save();draw()};
+function draw(){
+  const n=S.n,pc=n>4?2:1,lc=n>4?Math.ceil(n/2):n,st=$('board').style;
+  st.setProperty('--pc',pc);st.setProperty('--pr',Math.ceil(n/pc));
+  st.setProperty('--lc',lc);st.setProperty('--lr',Math.ceil(n/lc));
+  for(const p of P){
+    const t=String(pts(p)),now=pts(p,k=>k===S.r);
+    $('p'+p).hidden=p>=n;
+    $('s'+p).textContent=t;$('s'+p).style.setProperty('--d',Math.max(2,t.length));
+    $('u'+p).innerHTML=now?'+'+now+'<i> esta ronda</i>':'';
+    if(document.activeElement!==$('n'+p))$('n'+p).value=S.names[p];
+  }
+  $('players').textContent=n+(n===1?' jugador':' jugadores');
+  for(const b of $('nums').children)b.setAttribute('aria-pressed',+b.textContent===n);
+  $('end').textContent='Terminar ronda '+(S.r+1);$('limit').textContent='Límite '+S.limit;
+  $('undo').disabled=last()<0&&!S.r;$('reset').disabled=!S.log.length&&!S.r;
+}
+function result(){
+  const ps=P.slice(0,S.n),tot=ps.map(p=>pts(p)),max=Math.max(...tot),win=S.over?ps.filter(p=>tot[p]===max):[],rs=Array.from({length:S.r+1},(_,k)=>k);
+  $('res').className='c'+(win.length===1?win[0]:7);
+  const nm=win.map(p=>S.names[p]);
+  $('ttl').textContent=!S.over?'Ronda '+(S.r+1)+' en juego':nm.length===1?'¡Gana '+nm[0]+'!':'Empate: '+nm.slice(0,-1).join(', ')+' y '+nm.at(-1);
+  $('sub').textContent=!S.over?'Se juega hasta superar '+S.limit+' puntos':max+' puntos en '+(S.r+1)+(S.r?' rondas':' ronda')+(nm.length>1?'. Otra ronda para desempatar.':'');
+  $('th').innerHTML='<tr><th class="who" style="background:#14161c">Ronda</th>'+rs.map(k=>`<th>${k+1}</th>`).join('')+'<th class="t">Total</th></tr>';
+  $('tb').innerHTML=ps.map(p=>`<tr><th class="who c${p}">${esc(S.names[p])}</th>`+rs.map(k=>`<td><b>${pts(p,j=>j===k)}</b><span>${pts(p,j=>j<=k)}</span></td>`).join('')+`<td class="t${win.includes(p)?' win c'+p:''}">${tot[p]}</td></tr>`).join('');
+  $('acts').hidden=!S.over;
+  if(!$('res').open)$('res').showModal();
+  $('res').scrollTop=0;$('wrap').scrollLeft=1e6;
+}
+function show(){$('val').textContent=typed||(cur<0?S.limit:'0');$('ok').disabled=!Number(typed)}
+function press(k){if(typed.length<5)typed=String(Number(typed+k)||'');show()}
+function del(){typed=typed.slice(0,-1);show()}
+function add(){if(!Number(typed))return;if(cur<0)S.limit=Number(typed);else S.log.push([cur,Number(typed),S.r]);save();$('pad').close();draw()}
+function pad(p){calm();cur=p;typed='';$('pad').className='c'+(p<0?7:p);$('who').textContent=p<0?'Límite de puntos':S.names[p];$('ok').textContent=p<0?'Guardar':'Sumar';show();$('pad').showModal()}
+for(const p of P){
+  $('a'+p).onclick=()=>pad(p);
+  $('n'+p).onfocus=e=>e.target.select();
+  $('n'+p).oninput=e=>{S.names[p]=e.target.value.trim()||def(p);save()};
+  $('n'+p).onblur=()=>setTimeout(draw);
+  $('n'+p).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+}
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.id==='ok'?add():b.id==='del'?del():press(b.textContent)};
+for(const d of [$('pad'),$('many'),$('res')]){
+  d.querySelector('.x').onclick=()=>d.close();
+  d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)d.close()}};
+}
+$('pad').onkeydown=e=>{
+  if(/^[0-9]$/.test(e.key))press(e.key);
+  else if(e.key==='Backspace')del();
+  else if(e.key==='Enter'&&Number(typed)&&e.target.className!=='x'){e.preventDefault();add()}
+};
+$('players').onclick=()=>{calm();$('many').showModal()};
+$('nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.n=+b.textContent;save();$('many').close();draw()};
+$('undo').onclick=()=>{calm();const i=last();if(i>=0)S.log.splice(i,1);else if(S.r)S.r--;save();draw()};
+$('limit').onclick=()=>pad(-1);
+$('table').onclick=()=>{calm();result()};
+$('end').onclick=()=>{
+  calm();
+  if(P.slice(0,S.n).some(p=>pts(p)>S.limit)){S.over=true;save();result()}
+  else{S.r++;save();draw()}
+};
+$('res').onclose=()=>{if(S.over){S.over=false;save()}};
+$('again').onclick=()=>{S.over=false;S.r++;save();draw();$('res').close()};
+$('fresh').onclick=()=>{wipe();$('res').close()};
+$('reset').onclick=()=>{
+  if($('reset').className){calm();wipe();return}
+  $('reset').className='sure';$('reset').textContent='¿Borrar todo?';timer=setTimeout(calm,3000);
+};
+function start(d){
+  if(!valid(d)){try{d=JSON.parse(localStorage.getItem(KEY))}catch{d=null}}
+  if(valid(d))S={n:P.includes(d.n-1)?d.n:3,limit:d.limit>0?+d.limit:100,r:d.r>0?Math.floor(d.r):0,over:d.over===true,names:P.map(p=>String(d.names[p]||def(p))),log:d.log.filter(e=>P.includes(e?.[0])&&Number.isFinite(e[1])).map(e=>[e[0],e[1],e[2]>0?e[2]:0])};
+  draw();if(S.over)result();
+}
+draw();
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
